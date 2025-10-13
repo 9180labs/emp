@@ -22,19 +22,28 @@ export default class extends Controller {
 
   async migrateKeys(email) {
     try {
-      // Get the user ID from the meta tag (set after successful login)
-      const userIdMeta = document.querySelector('meta[name="current-user-id"]')
-      if (!userIdMeta) return
+      // Get the device key ID from the meta tag (set after successful login)
+      const deviceKeyIdMeta = document.querySelector('meta[name="device-key-id"]')
+      if (!deviceKeyIdMeta) {
+        console.log('No device key ID meta tag found - user not logged in yet or device key not created')
+        return
+      }
 
-      const userId = userIdMeta.content
+      const deviceKeyId = deviceKeyIdMeta.content
       const tempUserId = `temp_${email}`
+
+      console.log('Migrating keys from temp storage to device key ID:', deviceKeyId)
 
       // Get keys from temp storage
       const keys = await cryptoManager.getPrivateKey(tempUserId)
-      if (!keys) return
+      if (!keys) {
+        console.log('No temp keys found for migration')
+        return
+      }
 
-      // Store under actual user ID
-      await cryptoManager.storePrivateKey(userId, keys.encryptionKey, keys.signingKey)
+      // Store under device key ID (not user ID)
+      await cryptoManager.storePrivateKey(deviceKeyId, keys.encryptionKey, keys.signingKey)
+      console.log('Keys migrated successfully to device key ID:', deviceKeyId)
 
       // Clean up temp storage
       await cryptoManager.initDB()
@@ -43,7 +52,7 @@ export default class extends Controller {
       const store = transaction.objectStore('keys')
       store.delete(tempUserId)
 
-      console.log('Keys migrated successfully')
+      console.log('Temp keys cleaned up')
     } catch (error) {
       console.error('Error migrating keys:', error)
     }

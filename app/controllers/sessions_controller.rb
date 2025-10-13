@@ -61,12 +61,35 @@ class SessionsController < ApplicationController
 
     def create_new_device_key(user)
       device_name = detect_device_name
-      user.device_keys.create!(
-        public_encryption_key: params[:public_encryption_key],
-        public_signing_key: params[:public_signing_key],
-        device_name: device_name,
-        last_used_at: Time.current
-      )
+      
+      # Handle duplicate device names gracefully
+      begin
+        device_key = user.device_keys.create!(
+          public_encryption_key: params[:public_encryption_key],
+          public_signing_key: params[:public_signing_key],
+          device_name: device_name,
+          last_used_at: Time.current
+        )
+        Rails.logger.debug "SessionsController: Created new device key #{device_key.id} for device '#{device_name}'"
+        device_key
+      rescue ActiveRecord::RecordNotUnique => e
+        Rails.logger.warn "SessionsController: Duplicate device name '#{device_name}' detected, generating unique name"
+        
+        # Generate a unique device name by appending a number
+        unique_device_name = generate_unique_device_name(user, device_name)
+        
+        device_key = user.device_keys.create!(
+          public_encryption_key: params[:public_encryption_key],
+          public_signing_key: params[:public_signing_key],
+          device_name: unique_device_name,
+          last_used_at: Time.current
+        )
+        Rails.logger.debug "SessionsController: Created device key #{device_key.id} with unique name '#{unique_device_name}'"
+        device_key
+      rescue => e
+        Rails.logger.error "SessionsController: Failed to create device key: #{e.message}"
+        raise e
+      end
     end
 
     def detect_device_name
@@ -94,5 +117,23 @@ class SessionsController < ApplicationController
       return "Android" if agent.include?("Android")
       return "iOS" if agent.include?("iPhone") || agent.include?("iPad")
       "Unknown OS"
+    end
+
+    def generate_unique_device_name(user, base_name)
+      # Find the highest number suffix for this base name
+      existing_names = user.device_keys.where("device_name LIKE ?", "#{base_name}%").pluck(:device_name)
+      
+      # Extract numbers from existing names like "Chrome on Windows 2", "Chrome on Windows 3"
+      numbers = existing_names.map do |name|
+        if name == base_name
+          1
+        elsif name.match?(/^#{Regexp.escape(base_name)} (\d+)$/)
+          name.match(/^#{Regexp.escape(base_name)} (\d+)$/)[1].to_i
+        end
+      end.compact
+      
+      # Find the next available number
+      next_number = numbers.empty? ? 2 : numbers.max + 1
+      "#{base_name} #{next_number}"
     end
 end

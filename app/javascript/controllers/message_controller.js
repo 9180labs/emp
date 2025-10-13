@@ -139,21 +139,51 @@ export default class extends Controller {
 
   async verifySignature() {
     try {
+      console.log('[MessageController] Starting signature verification')
+      console.log('[MessageController] Sender device keys:', this.senderDeviceKeysValue)
+      console.log('[MessageController] Signature:', this.signatureValue)
+      console.log('[MessageController] Encrypted content:', this.encryptedContentValue)
+      
       // Use the first device key's signing key (they should all be from the same user)
       if (!this.senderDeviceKeysValue || this.senderDeviceKeysValue.length === 0) {
+        console.log('[MessageController] No sender device keys found')
         this.verificationStatusTarget.innerHTML = '<span class="text-warning">No signature key</span>'
         return
       }
 
-      const senderDeviceKey = this.senderDeviceKeysValue[0]
-      const senderSigningKey = await cryptoManager.importPublicKey(senderDeviceKey.signing, 'RSA-PSS')
+      // Try all sender device keys until one works
+      let isValid = false
+      let successfulDeviceKey = null
       
-      // Verify signature using the encrypted content (not decrypted)
-      const isValid = await cryptoManager.verifySignature(
-        this.encryptedContentValue,
-        this.signatureValue,
-        senderSigningKey
-      )
+      for (const senderDeviceKey of this.senderDeviceKeysValue) {
+        console.log('[MessageController] Trying sender device key:', senderDeviceKey.id)
+        console.log('[MessageController] Sender signing key (first 100 chars):', senderDeviceKey.signing.substring(0, 100))
+        
+        try {
+          const senderSigningKey = await cryptoManager.importPublicKey(senderDeviceKey.signing, 'RSA-PSS')
+          console.log('[MessageController] Imported sender signing key successfully')
+          
+          // Verify signature using the encrypted content (not decrypted)
+          isValid = await cryptoManager.verifySignature(
+            this.encryptedContentValue,
+            this.signatureValue,
+            senderSigningKey
+          )
+          
+          console.log('[MessageController] Signature verification result with device key', senderDeviceKey.id, ':', isValid)
+          
+          if (isValid) {
+            successfulDeviceKey = senderDeviceKey
+            break
+          }
+        } catch (error) {
+          console.log('[MessageController] Error verifying with device key', senderDeviceKey.id, ':', error)
+          continue
+        }
+      }
+      
+      console.log('[MessageController] Final signature verification result:', isValid)
+      console.log('[MessageController] Successful device key:', successfulDeviceKey)
 
       if (isValid) {
         this.verificationStatusTarget.innerHTML = `

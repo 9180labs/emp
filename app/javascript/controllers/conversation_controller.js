@@ -9,7 +9,8 @@ export default class extends Controller {
     "signature",
     "form",
     "submitButton",
-    "fileInput"
+    "fileInput",
+    "scrollToBottom"
   ]
   
   static values = {
@@ -27,9 +28,14 @@ export default class extends Controller {
     // Focus message input
     this.messageInputTarget.focus()
     
+    // Setup scroll listener for auto-scroll behavior
+    this.setupScrollListener()
+    
     // Listen for Turbo Stream insertions and scroll to bottom
     this.element.addEventListener('turbo:before-stream-render', () => {
-      setTimeout(() => this.scrollToBottom(), 100)
+      if (this.autoScroll) {
+        setTimeout(() => this.scrollToBottom(), 100)
+      }
     })
   }
 
@@ -39,6 +45,44 @@ export default class extends Controller {
 
   scrollToBottom() {
     this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+  }
+
+  setupScrollListener() {
+    this.messagesTarget.addEventListener('scroll', this.handleScroll.bind(this))
+    this.userScrolled = false
+    this.autoScroll = true
+  }
+
+  handleScroll() {
+    const { scrollTop, scrollHeight, clientHeight } = this.messagesTarget
+    const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10 // 10px threshold
+    
+    if (isAtBottom) {
+      this.userScrolled = false
+      this.autoScroll = true
+      this.hideScrollToBottomButton()
+    } else {
+      this.userScrolled = true
+      this.autoScroll = false
+      this.showScrollToBottomButton()
+    }
+  }
+
+  showScrollToBottomButton() {
+    if (this.hasScrollToBottomTarget) {
+      this.scrollToBottomTarget.classList.remove('hidden')
+    }
+  }
+
+  hideScrollToBottomButton() {
+    if (this.hasScrollToBottomTarget) {
+      this.scrollToBottomTarget.classList.add('hidden')
+    }
+  }
+
+  scrollToBottomButton() {
+    this.scrollToBottom()
+    this.hideScrollToBottomButton()
   }
 
   async sendMessage(event) {

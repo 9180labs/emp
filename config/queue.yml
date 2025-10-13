@@ -9,9 +9,11 @@ default: &default
       polling_interval: 0.1
 
 development:
+  adapter: :async
   <<: *default
 
 test:
+  adapter: :test
   <<: *default
 
 production:

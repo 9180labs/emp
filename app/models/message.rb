@@ -28,11 +28,17 @@ class Message < ApplicationRecord
     # Get the current user ID for proper message positioning
     current_user_id = Current.user&.id
     
+    Rails.logger.debug "Broadcasting message #{id} to conversation #{conversation.id}"
+    Rails.logger.debug "Current user ID: #{current_user_id}"
+    Rails.logger.debug "Message user ID: #{user_id}"
+    
     broadcast_append_to(
-      "conversation_#{conversation.id}",
+      conversation,
       target: "messages",
       partial: "messages/message",
       locals: { message: self, current_user_id: current_user_id }
     )
+    
+    Rails.logger.debug "Broadcast completed for message #{id}"
   end
 end

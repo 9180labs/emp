@@ -20,6 +20,7 @@ Rails.application.configure do
 
   # Show full error reports.
   config.consider_all_requests_local = true
+  # Use null store for tests instead of solid_cache
   config.cache_store = :null_store
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
