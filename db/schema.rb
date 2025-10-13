@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_10_12_081254) do
+ActiveRecord::Schema[8.1].define(version: 2025_10_13_071246) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_10_12_081254) do
     t.datetime "created_at", null: false
     t.bigint "device_key_id", null: false
     t.text "encrypted_aes_key", null: false
+    t.integer "file_index"
     t.bigint "message_id", null: false
     t.datetime "updated_at", null: false
     t.index ["device_key_id"], name: "index_message_device_keys_on_device_key_id"

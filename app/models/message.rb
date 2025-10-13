@@ -1,12 +1,13 @@
 class Message < ApplicationRecord
   belongs_to :conversation
   belongs_to :user
-  has_one_attached :encrypted_file
+  has_many_attached :encrypted_files
   has_many :message_device_keys, dependent: :destroy
   has_many :device_keys, through: :message_device_keys
 
-  validates :encrypted_content, presence: true, unless: :encrypted_file_attached?
+  validates :encrypted_content, presence: true, unless: -> { encrypted_files.attached? }
   validates :signature, presence: true
+  validates :encrypted_files, size: { less_than: 100.megabytes }
 
   scope :in_conversation, ->(conversation) { where(conversation: conversation).order(created_at: :asc) }
   scope :recent, -> { order(created_at: :desc) }
@@ -16,8 +17,8 @@ class Message < ApplicationRecord
 
   private
 
-  def encrypted_file_attached?
-    encrypted_file.attached?
+  def encrypted_files_attached?
+    encrypted_files.attached?
   end
 
   def update_conversation_timestamp

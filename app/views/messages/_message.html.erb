@@ -10,16 +10,19 @@
   Rails.logger.debug "Message partial - session[:device_key_id]: #{session[:device_key_id]}"
   Rails.logger.debug "Message partial - message.message_device_keys.count: #{message.message_device_keys.count}"
   Rails.logger.debug "Message partial - message.message_device_keys: #{message.message_device_keys.map(&:device_key_id)}"
+  Rails.logger.debug "Message partial - message.message_device_keys details: #{message.message_device_keys.map { |mdk| {id: mdk.id, device_key_id: mdk.device_key_id, file_index: mdk.file_index} }}"
 %><div class="<%= is_from_current_user ? 'flex justify-end' : 'flex justify-start' %>" 
      data-controller="message"
      data-message-encrypted-content-value="<%= message.encrypted_content %>"
-     data-message-device-keys-value='<%= message.message_device_keys.map { |mdk| {device_key_id: mdk.device_key_id, encrypted_aes_key: mdk.encrypted_aes_key} }.to_json %>'
+     data-message-device-keys-value='<%= message.message_device_keys.map { |mdk| {device_key_id: mdk.device_key_id, encrypted_aes_key: mdk.encrypted_aes_key, file_index: mdk.file_index || 0} }.to_json %>'
      data-message-signature-value="<%= message.signature %>"
      data-message-sender-id-value="<%= message.user_id %>"
      data-message-sender-device-keys-value='<%= message.user.all_public_keys.to_json %>'
      data-message-current-user-id-value="<%= current_user_id || '' %>"
      data-message-current-device-key-id-value="<%= device_key_id || '' %>"
-     data-message-is-from-current-user-value="<%= is_from_current_user %>">
+     data-message-is-from-current-user-value="<%= is_from_current_user %>"
+     data-message-files-attached-value="<%= message.encrypted_files.attached? %>"
+     data-message-files-data-value='<%= message.encrypted_files.attached? ? message.encrypted_files.map { |f| { id: f.id, filename: f.filename.to_s, byte_size: f.byte_size, content_type: f.content_type } }.to_json : "[]" %>'>
   <div class="<%= current_user_id && message.user_id == current_user_id.to_i ? 'chat chat-end' : 'chat chat-start' %>">
     <div class="chat-image avatar placeholder">
       <div class="bg-neutral text-neutral-content rounded-full w-10">
@@ -31,13 +34,17 @@
       <time class="text-xs opacity-50"><%= time_ago_in_words(message.created_at) %> ago</time>
     </div>
     <div class="chat-bubble <%= current_user_id && message.user_id == current_user_id.to_i ? 'chat-bubble-primary' : '' %>">
-      <% if message.encrypted_file.attached? %>
-        <div class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-          </svg>
-          <div data-message-target="decryptedContent" class="loading loading-spinner loading-xs"></div>
-          <span class="text-sm">[Encrypted file]</span>
+      <% if message.encrypted_files.attached? %>
+        <div data-message-target="filesContainer" class="space-y-2">
+          <% message.encrypted_files.each_with_index do |file, index| %>
+            <div class="flex items-center gap-2" data-message-target="fileItem" data-file-index="<%= index %>">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+              <div data-message-target="decryptedContent" class="loading loading-spinner loading-xs"></div>
+              <span class="text-sm">[Encrypted file]</span>
+            </div>
+          <% end %>
         </div>
       <% else %>
         <div data-message-target="decryptedContent" class="flex items-center gap-2">

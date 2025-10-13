@@ -66,6 +66,14 @@ en:
     encrypted_message: "[Encrypted message]"
     messages_encrypted: "Messages are encrypted on your device before being sent"
     end_to_end_encrypted: "End-to-end encrypted"
+    files_encrypted: "Encrypted files"
+    decrypting_files: "Decrypting files..."
+    download_file: "Download"
+    file_preview: "Preview"
+    uploading: "Uploading..."
+    uploading_progress: "Uploading %{current} of %{total} files..."
+    file_too_large: "Each file must be smaller than 100MB"
+    files_count: "%{count} files"
   
   conversations:
     no_access: "You don't have access to this conversation"
