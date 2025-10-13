@@ -190,6 +190,28 @@ class CryptoManager {
     });
   }
 
+  // Get all stored keys from IndexedDB
+  async getAllStoredKeys() {
+    if (!this.db) {
+      await this.initDB();
+    }
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([STORE_NAME], 'readonly');
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.getAll();
+
+      request.onsuccess = () => {
+        console.log('[CryptoManager] Found', request.result.length, 'stored keys');
+        resolve(request.result || []);
+      };
+      request.onerror = () => {
+        console.error('[CryptoManager] Error retrieving all keys:', request.error);
+        reject(request.error);
+      };
+    });
+  }
+
   // Generate AES key for message encryption
   async generateAESKey() {
     return await window.crypto.subtle.generateKey(

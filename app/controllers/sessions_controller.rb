@@ -35,10 +35,16 @@ class SessionsController < ApplicationController
     end
 
     def get_or_create_device_key(user)
+      Rails.logger.debug "SessionsController: Checking for device key creation"
+      Rails.logger.debug "SessionsController: public_encryption_key present: #{params[:public_encryption_key].present?}"
+      Rails.logger.debug "SessionsController: public_signing_key present: #{params[:public_signing_key].present?}"
+      
       # Check if there's a pending device key registration
       if params[:public_encryption_key].present? && params[:public_signing_key].present?
+        Rails.logger.debug "SessionsController: Creating new device key for user #{user.id}"
         create_new_device_key(user)
       else
+        Rails.logger.debug "SessionsController: No public keys provided"
         # Just mark existing device as used if we have one in session
         if session[:device_key_id].present?
           device_key = user.device_keys.find_by(id: session[:device_key_id])
@@ -47,6 +53,7 @@ class SessionsController < ApplicationController
         else
           # User signed in on a new device without generating keys yet
           # They'll need to generate keys via the UI
+          Rails.logger.debug "SessionsController: No device key found, returning nil"
           nil
         end
       end

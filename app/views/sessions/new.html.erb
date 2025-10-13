@@ -35,6 +35,9 @@
       <% end %>
 
       <%= form_with(url: sign_in_path, data: { controller: "signin" }, class: "space-y-4") do |form| %>
+        <!-- Hidden fields for device keys -->
+        <%= form.hidden_field :public_encryption_key, data: { signin_target: "publicEncryptionKey" } %>
+        <%= form.hidden_field :public_signing_key, data: { signin_target: "publicSigningKey" } %>
         <!-- Email Field -->
         <div class="form-control">
           <%= form.label :email, class: "label" do %>

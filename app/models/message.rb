@@ -29,7 +29,7 @@ class Message < ApplicationRecord
     current_user_id = Current.user&.id
     
     broadcast_append_to(
-      conversation,
+      "conversation_#{conversation.id}",
       target: "messages",
       partial: "messages/message",
       locals: { message: self, current_user_id: current_user_id }
