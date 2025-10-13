@@ -42,13 +42,13 @@
       <% else %>
         <div data-message-target="decryptedContent" class="flex items-center gap-2">
           <span class="loading loading-spinner loading-xs"></span>
-          <span class="text-sm">[Decrypting...]</span>
+          <span class="text-sm"><%= t("messages.decrypting") %></span>
         </div>
       <% end %>
     </div>
     <div class="chat-footer opacity-50 text-xs" data-message-target="verificationStatus">
       <span class="loading loading-ring loading-xs"></span>
-      Verifying signature...
+      <%= t("messages.verified") %>...
     </div>
   </div>
 </div>

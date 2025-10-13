@@ -28,4 +28,64 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  app:
+    name: "EMP"
+    tagline: "End-to-End Encrypted Messaging"
+  
+  navigation:
+    messages: "Messages"
+    find_users: "Find Users"
+    sessions: "Sessions"
+    devices: "Devices"
+    sign_out: "Sign out"
+    new_conversation: "New Conversation"
+  
+  authentication:
+    sign_in: "Sign in"
+    sign_up: "Sign up"
+    email: "Email"
+    password: "Password"
+    username: "Username"
+    confirm_password: "Confirm password"
+    remember_me: "Remember me"
+    forgot_password: "Forgot password?"
+    sign_in_success: "Signed in successfully"
+    sign_up_success: "Welcome! You have signed up successfully"
+    sign_out_success: "Signed out successfully"
+    invalid_credentials: "That email or password is incorrect"
+    email_verification_required: "Please verify your email address"
+  
+  messages:
+    type_message: "Type your message..."
+    send: "Send"
+    decrypting: "Decrypting..."
+    verified: "Verified"
+    signature_invalid: "Signature invalid"
+    decryption_failed: "Decryption failed"
+    no_messages: "No messages yet"
+    encrypted_message: "[Encrypted message]"
+    messages_encrypted: "Messages are encrypted on your device before being sent"
+    end_to_end_encrypted: "End-to-end encrypted"
+  
+  conversations:
+    no_access: "You don't have access to this conversation"
+    create_failed: "Could not create conversation"
+  
+  devices:
+    current_device: "Current device"
+    device_name: "Device name"
+    last_used: "Last used"
+    remove_device: "Remove device"
+    cannot_remove_current: "Cannot delete your current device"
+    device_removed: "Device removed successfully"
+  
+  sessions:
+    active_sessions: "Active Sessions"
+    current_session: "Current session"
+    sign_out_session: "Sign out"
+    session_logged_out: "That session has been logged out"
+  
+  users:
+    find_users: "Find Users"
+    start_conversation: "Start Conversation"
+    no_users: "No users found"

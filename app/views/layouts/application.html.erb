@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Secure Messaging" %></title>
+    <title><%= content_for(:title) || t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Secure Messaging">
+    <meta name="application-name" content="<%= t("app.name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -38,7 +38,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            Secure Messaging
+            <%= t("app.name") %>
           <% end %>
         </div>
         <div class="flex-none gap-2">
@@ -46,7 +46,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
-            E2E Encrypted
+            <%= t("messages.end_to_end_encrypted") %>
           </div>
           <div class="dropdown dropdown-end" data-controller="logout">
             <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
@@ -58,11 +58,11 @@
               <li class="menu-title">
                 <span><%= Current.user.username %></span>
               </li>
-              <li><%= link_to "Messages", conversations_path %></li>
-              <li><%= link_to "Find Users", users_path %></li>
-              <li><%= link_to "Sessions", sessions_path %></li>
-              <li><%= link_to "Devices", devices_path %></li>
-              <li><%= link_to "Sign out", session_path(Current.session), data: { turbo_method: :delete, action: "click->logout#clearKeys" }, id: "sign-out-link" %></li>
+              <li><%= link_to t("navigation.messages"), conversations_path %></li>
+              <li><%= link_to t("navigation.find_users"), users_path %></li>
+              <li><%= link_to t("navigation.sessions"), sessions_path %></li>
+              <li><%= link_to t("navigation.devices"), devices_path %></li>
+              <li><%= link_to t("navigation.sign_out"), session_path(Current.session), data: { turbo_method: :delete, action: "click->logout#clearKeys" }, id: "sign-out-link" %></li>
             </ul>
           </div>
         </div>

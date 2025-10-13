@@ -4,12 +4,12 @@
   <!-- Sidebar with conversations list -->
   <div class="w-80 border-r border-base-300 overflow-y-auto bg-base-100">
     <div class="p-4 border-b border-base-300">
-      <h2 class="text-xl font-bold mb-4">Messages</h2>
+      <h2 class="text-xl font-bold mb-4"><%= t("navigation.messages") %></h2>
       <%= link_to users_path, class: "btn btn-primary btn-sm w-full" do %>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        New Conversation
+        <%= t("navigation.new_conversation") %>
       <% end %>
     </div>
 
@@ -34,9 +34,9 @@
               </div>
               <p class="text-sm text-base-content/70 truncate">
                 <% if conversation.messages.any? %>
-                  <span class="text-base-content/50">[Encrypted message]</span>
+                  <span class="text-base-content/50"><%= t("messages.encrypted_message") %></span>
                 <% else %>
-                  No messages yet
+                  <%= t("messages.no_messages") %>
                 <% end %>
               </p>
             </div>
@@ -62,7 +62,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
-            <span>End-to-end encrypted</span>
+            <span><%= t("messages.end_to_end_encrypted") %></span>
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@
       <%= form_with(url: conversation_messages_path(@conversation), scope: :message, data: { conversation_target: "form", action: "submit->conversation#sendMessage" }, class: "flex gap-2") do |form| %>
         
         <input type="text" 
-               placeholder="Type your message..." 
+               placeholder="<%= t("messages.type_message") %>" 
                class="input input-bordered flex-1" 
                data-conversation-target="messageInput"
                autocomplete="off">
@@ -92,11 +92,11 @@
           <%= form.file_field :encrypted_file, class: "hidden", data: { conversation_target: "fileInput", action: "change->conversation#attachFile" } %>
         </label>
 
-        <%= form.submit "Send", class: "btn btn-primary", data: { conversation_target: "submitButton" } %>
+        <%= form.submit t("messages.send"), class: "btn btn-primary", data: { conversation_target: "submitButton" } %>
       <% end %>
 
       <div class="text-xs text-base-content/60 mt-2 text-center">
-        Messages are encrypted on your device before being sent
+        <%= t("messages.messages_encrypted") %>
       </div>
     </div>
   </div>

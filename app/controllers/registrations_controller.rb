@@ -18,7 +18,7 @@ class RegistrationsController < ApplicationController
 
         send_email_verification
         # Force full page reload to ensure key migration runs
-        redirect_to root_path, notice: "Welcome! You have signed up successfully", turbo: false
+        redirect_to root_path, notice: t("authentication.sign_up_success"), turbo: false
       else
         render :new, status: :unprocessable_entity
       end

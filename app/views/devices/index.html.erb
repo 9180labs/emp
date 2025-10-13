@@ -4,7 +4,7 @@
   <div class="container mx-auto px-4 max-w-4xl">
     <!-- Header -->
     <div class="mb-8">
-      <h1 class="text-3xl font-bold text-base-content mb-2">Device Management</h1>
+      <h1 class="text-3xl font-bold text-base-content mb-2"><%= t("navigation.devices") %></h1>
       <p class="text-base-content/70">Manage your encryption keys across different devices</p>
     </div>
 
@@ -15,7 +15,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          Current Device
+          <%= t("devices.current_device") %>
         </h2>
         <p class="text-sm text-base-content/70 mb-4">
           This is the device you're currently using. You cannot remove it from here.
@@ -99,7 +99,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
-        Back to Messages
+        <%= t("navigation.messages") %>
       <% end %>
     </div>
   </div>

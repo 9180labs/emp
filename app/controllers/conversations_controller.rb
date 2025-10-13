@@ -26,7 +26,7 @@ class ConversationsController < ApplicationController
       if @conversation.save
         redirect_to @conversation
       else
-        redirect_to conversations_path, alert: "Could not create conversation"
+        redirect_to conversations_path, alert: t("conversations.create_failed")
       end
     end
   end
@@ -37,7 +37,7 @@ class ConversationsController < ApplicationController
     @conversation = Conversation.find(params[:id])
     
     unless @conversation.includes_user?(Current.user)
-      redirect_to conversations_path, alert: "You don't have access to this conversation"
+      redirect_to conversations_path, alert: t("conversations.no_access")
     end
   end
 end

@@ -11,8 +11,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h2 class="text-3xl font-bold">Welcome Back</h2>
-        <p class="text-base-content/70 mt-2">Sign in to access your encrypted messages</p>
+        <h2 class="text-3xl font-bold"><%= t("authentication.sign_in") %></h2>
+        <p class="text-base-content/70 mt-2"><%= t("app.tagline") %></p>
       </div>
 
       <!-- Flash Messages -->
@@ -38,7 +38,7 @@
         <!-- Email Field -->
         <div class="form-control">
           <%= form.label :email, class: "label" do %>
-            <span class="label-text font-semibold">Email Address</span>
+            <span class="label-text font-semibold"><%= t("authentication.email") %></span>
           <% end %>
           <%= form.email_field :email, 
               value: params[:email_hint], 
@@ -52,7 +52,7 @@
         <!-- Password Field -->
         <div class="form-control">
           <%= form.label :password, class: "label" do %>
-            <span class="label-text font-semibold">Password</span>
+            <span class="label-text font-semibold"><%= t("authentication.password") %></span>
           <% end %>
           <%= form.password_field :password, 
               required: true, 
@@ -60,13 +60,13 @@
               class: "input input-bordered w-full focus:input-primary",
               placeholder: "••••••••••••" %>
           <label class="label">
-            <%= link_to "Forgot your password?", new_identity_password_reset_path, class: "label-text-alt link link-hover link-primary" %>
+            <%= link_to t("authentication.forgot_password"), new_identity_password_reset_path, class: "label-text-alt link link-hover link-primary" %>
           </label>
         </div>
 
         <!-- Submit Button -->
         <div class="form-control mt-8">
-          <%= form.submit "Sign In", class: "btn btn-primary btn-lg w-full" %>
+          <%= form.submit t("authentication.sign_in"), class: "btn btn-primary btn-lg w-full" %>
         </div>
 
         <!-- Sign Up Link -->
@@ -74,7 +74,7 @@
         <div class="text-center">
           <span class="text-sm text-base-content/70">Don't have an account?</span>
           <%= link_to sign_up_path, class: "link link-primary text-sm font-semibold ml-1" do %>
-            Create one now
+            <%= t("authentication.sign_up") %>
           <% end %>
         </div>
       <% end %>

@@ -1,4 +1,4 @@
-# Secure Messaging - End-to-End Encrypted Messaging Platform
+# EMP - End-to-End Encrypted Messaging Platform
 
 A modern Rails 8 application providing true end-to-end encrypted messaging with real-time capabilities.
 
