@@ -8,7 +8,9 @@ A modern Rails 8 application providing true end-to-end encrypted messaging with 
 - **Hybrid Encryption**: Combines RSA-OAEP (4096-bit) and AES-256-GCM for secure and efficient encryption
 - **Digital Signatures**: RSA-PSS signatures ensure message authenticity and non-repudiation
 - **Real-Time Messaging**: WebSocket-based chat using Action Cable with Solid Cable
-- **Secure File Sharing**: Files are encrypted client-side before upload
+- **Multi-Device Support**: Each device has unique encryption keys for secure cross-device messaging
+- **Message Positioning**: Automatic left/right alignment based on sender
+- **Internationalization**: Full localization support (currently English)
 - **Modern UI**: Beautiful, responsive interface built with Tailwind CSS v4 and DaisyUI 5
 - **Zero-Knowledge Architecture**: Server never has access to unencrypted content or private keys
 
@@ -24,6 +26,7 @@ A modern Rails 8 application providing true end-to-end encrypted messaging with 
 - **Caching**: Solid_cache
 - **Authentication**: authentication-zero gem
 - **Testing**: Minitest with Shoulda Matchers
+- **Localization**: Rails I18n (English)
 
 ## Security Architecture
 
@@ -120,11 +123,12 @@ A modern Rails 8 application providing true end-to-end encrypted messaging with 
 2. Select a user to message
 3. Start sending encrypted messages!
 
-### Sending Files
+### Sending Messages
 
-1. In a conversation, click the attachment icon
-2. Select a file (will be encrypted before upload)
-3. Recipient can decrypt and download the file
+1. Type your message in the input field
+2. Press Enter or click Send
+3. Message is encrypted and sent to all conversation participants
+4. Real-time delivery via WebSocket
 
 ### Key Management
 
@@ -134,6 +138,20 @@ A modern Rails 8 application providing true end-to-end encrypted messaging with 
 - Lose access to your browser
 
 You will **permanently lose access** to decrypt your messages. Consider implementing a key backup mechanism for production use.
+
+## Recent Improvements
+
+### User Experience Enhancements
+- **Message positioning**: Automatic left/right alignment based on sender
+- **Real-time updates**: Streamed messages maintain proper positioning
+- **Sidebar improvements**: Footer with copyright and branding
+- **Localization**: Full English localization with Rails I18n
+- **Responsive design**: Optimized for desktop and mobile
+
+### Security Improvements
+- **Robust decryption**: Tries multiple device keys for reliable message decryption
+- **Error handling**: Better error messages and fallback mechanisms
+- **Key management**: Improved device key handling across sessions
 
 ## Testing
 
