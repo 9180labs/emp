@@ -2,7 +2,7 @@
 
 <div class="flex h-[calc(100vh-4rem)]" data-controller="conversation" data-conversation-id-value="<%= @conversation.id %>" data-conversation-current-user-id-value="<%= Current.user.id %>" data-conversation-other-user-id-value="<%= @other_user.id %>" data-conversation-current-device-key-id-value="<%= session[:device_key_id] %>" data-conversation-current-user-device-keys-value='<%= Current.user.all_public_keys.to_json %>' data-conversation-other-user-device-keys-value='<%= @other_user.all_public_keys.to_json %>'>
   <!-- Sidebar with conversations list -->
-  <div class="w-80 border-r border-base-300 overflow-y-auto bg-base-100">
+  <div class="w-80 border-r border-base-300 bg-base-100 flex flex-col h-full">
     <div class="p-4 border-b border-base-300">
       <h2 class="text-xl font-bold mb-4"><%= t("navigation.messages") %></h2>
       <%= link_to users_path, class: "btn btn-primary btn-sm w-full" do %>
@@ -13,7 +13,7 @@
       <% end %>
     </div>
 
-    <div class="divide-y divide-base-300">
+    <div class="flex-1 overflow-y-auto divide-y divide-base-300">
       <% Current.user.conversations.recent.includes(:user1, :user2).each do |conversation| %>
         <% other_user = conversation.other_user(Current.user) %>
         <%= link_to conversation_path(conversation), class: "block p-4 hover:bg-base-200 transition-colors #{@conversation.id == conversation.id ? 'bg-base-200' : ''}" do %>
@@ -34,7 +34,12 @@
               </div>
               <p class="text-sm text-base-content/70 truncate">
                 <% if conversation.messages.any? %>
-                  <span class="text-base-content/50"><%= t("messages.encrypted_message") %></span>
+                  <% last_message = conversation.messages.order(created_at: :desc).first %>
+                  <% if last_message.encrypted_file.attached? %>
+                    <span class="text-base-content/50">📎 <%= t("messages.files_encrypted") %></span>
+                  <% else %>
+                    <span class="text-base-content/50"><%= t("messages.encrypted_message") %></span>
+                  <% end %>
                 <% else %>
                   <%= t("messages.no_messages") %>
                 <% end %>
@@ -43,6 +48,18 @@
           </div>
         <% end %>
       <% end %>
+    </div>
+    
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-base-300 bg-base-100 mt-auto">
+      <div class="text-center">
+        <p class="text-xs text-base-content/60">
+          <%= t("messages.copyright") %>
+        </p>
+        <p class="text-xs text-base-content/50 mt-1">
+          <%= t("messages.tagline") %>
+        </p>
+      </div>
     </div>
   </div>
 

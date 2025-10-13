@@ -64,8 +64,11 @@ en:
     decryption_failed: "Decryption failed"
     no_messages: "No messages yet"
     encrypted_message: "[Encrypted message]"
+    files_encrypted: "File attachment"
     messages_encrypted: "Messages are encrypted on your device before being sent"
     end_to_end_encrypted: "End-to-end encrypted"
+    copyright: "© 2025 9180labs"
+    tagline: "End-to-end encrypted messaging"
   
   conversations:
     no_access: "You don't have access to this conversation"
