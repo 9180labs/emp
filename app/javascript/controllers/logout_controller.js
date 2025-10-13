@@ -41,6 +41,9 @@ export default class extends Controller {
     } catch (error) {
       console.error('Error during key cleanup:', error)
       // Don't prevent logout even if key cleanup fails
+    } finally {
+      // Allow the link to proceed with logout
+      // Don't prevent default - let the link work normally
     }
   }
 }

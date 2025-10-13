@@ -22,17 +22,19 @@ export default class extends Controller {
 
   async migrateKeys(email) {
     try {
-      // Get the device key ID from the meta tag (set after successful login)
-      const deviceKeyIdMeta = document.querySelector('meta[name="device-key-id"]')
-      if (!deviceKeyIdMeta) {
-        console.log('No device key ID meta tag found - user not logged in yet or device key not created')
+      console.log('Starting key migration for email:', email)
+      
+      // Wait for device key ID to be available using Promise-based approach
+      const deviceKeyId = await this.waitForDeviceKeyId()
+      
+      if (!deviceKeyId) {
+        console.log('No device key ID found - user not logged in yet or device key not created')
         return
       }
 
-      const deviceKeyId = deviceKeyIdMeta.content
       const tempUserId = `temp_${email}`
-
       console.log('Migrating keys from temp storage to device key ID:', deviceKeyId)
+      console.log('Temp user ID:', tempUserId)
 
       // Get keys from temp storage
       const keys = await cryptoManager.getPrivateKey(tempUserId)
@@ -40,10 +42,20 @@ export default class extends Controller {
         console.log('No temp keys found for migration')
         return
       }
+      
+      console.log('Found temp keys, migrating to device key ID:', deviceKeyId)
 
       // Store under device key ID (not user ID)
       await cryptoManager.storePrivateKey(deviceKeyId, keys.encryptionKey, keys.signingKey)
       console.log('Keys migrated successfully to device key ID:', deviceKeyId)
+
+      // Verify the migration worked
+      const verifyKeys = await cryptoManager.getPrivateKey(deviceKeyId)
+      if (verifyKeys) {
+        console.log('✓ Migration verification successful')
+      } else {
+        console.error('❌ Migration verification failed - keys not found after storage')
+      }
 
       // Clean up temp storage
       await cryptoManager.initDB()
@@ -58,9 +70,48 @@ export default class extends Controller {
     }
   }
 
+  async waitForDeviceKeyId() {
+    return new Promise((resolve) => {
+      // Check if already available
+      const existingMeta = document.querySelector('meta[name="device-key-id"]')
+      if (existingMeta && existingMeta.content) {
+        console.log('Device key ID already available:', existingMeta.content)
+        resolve(existingMeta.content)
+        return
+      }
+
+      console.log('Waiting for device key ID meta tag...')
+      
+      // Use MutationObserver to watch for meta tag changes
+      const observer = new MutationObserver((mutations) => {
+        const deviceKeyIdMeta = document.querySelector('meta[name="device-key-id"]')
+        if (deviceKeyIdMeta && deviceKeyIdMeta.content) {
+          console.log('Device key ID meta tag found:', deviceKeyIdMeta.content)
+          observer.disconnect()
+          resolve(deviceKeyIdMeta.content)
+        }
+      })
+
+      // Start observing
+      observer.observe(document.head, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['content']
+      })
+
+      // Fallback timeout (optional, for safety)
+      setTimeout(() => {
+        observer.disconnect()
+        console.log('Timeout waiting for device key ID')
+        resolve(null)
+      }, 5000) // 5 second timeout
+    })
+  }
+
   async checkAndGenerateDeviceKeys() {
     try {
-      // Check if we already have keys for this device
+      // Check if we already have keys for this specific user/device
       const hasExistingKeys = await this.hasExistingDeviceKeys()
       
       if (hasExistingKeys) {
@@ -79,7 +130,25 @@ export default class extends Controller {
     try {
       // Check if we have any keys stored in IndexedDB
       const allKeys = await cryptoManager.getAllStoredKeys()
-      return allKeys.length > 0
+      console.log('Checking for existing device keys. Found keys:', allKeys.length)
+      console.log('All stored keys:', allKeys.map(key => key.id || 'unknown'))
+      
+      // For sign-in, we should always generate new keys since we don't know
+      // which device key ID will be assigned yet. The key migration will handle
+      // storing them under the correct device key ID.
+      // Only skip if we're on a page that already has a device key ID (like after login)
+      const existingDeviceKeyId = document.querySelector('meta[name="device-key-id"]')
+      if (existingDeviceKeyId && existingDeviceKeyId.content) {
+        // We're already logged in with a device key, check if keys exist for this device
+        const deviceKeyId = existingDeviceKeyId.content
+        const hasKeysForThisDevice = allKeys.some(key => key.id === deviceKeyId)
+        console.log('Already logged in with device key:', deviceKeyId, 'Has keys for this device:', hasKeysForThisDevice)
+        return hasKeysForThisDevice
+      }
+      
+      // For sign-in page, always generate new keys
+      console.log('On sign-in page, will generate new keys')
+      return false
     } catch (error) {
       console.error('Error checking existing keys:', error)
       return false

@@ -62,7 +62,11 @@
               <li><%= link_to t("navigation.find_users"), users_path %></li>
               <li><%= link_to t("navigation.sessions"), sessions_path %></li>
               <li><%= link_to t("navigation.devices"), devices_path %></li>
-              <li><%= link_to t("navigation.sign_out"), session_path(Current.session), data: { turbo_method: :delete, action: "click->logout#clearKeys" }, id: "sign-out-link" %></li>
+              <li>
+                <%= form_with(url: session_path(Current.session), method: :delete, local: true, data: { action: "submit->logout#clearKeys" }, id: "sign-out-form") do |form| %>
+                  <%= form.submit t("navigation.sign_out"), class: "btn btn-ghost", id: "sign-out-link" %>
+                <% end %>
+              </li>
             </ul>
           </div>
         </div>

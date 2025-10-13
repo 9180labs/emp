@@ -50,14 +50,19 @@ export default class extends Controller {
         deviceKeyIdMeta?.content,
         conversationDeviceKeyId
       ].filter(Boolean)
-      
+
       // Also try all device keys that are available in the message
       const messageDeviceKeyIds = this.deviceKeysValue.map(dk => dk.device_key_id.toString())
-      
+
+      // Get ALL stored keys from IndexedDB to try
+      const allStoredKeys = await cryptoManager.getAllStoredKeys()
+      const storedKeyIds = allStoredKeys.map(key => key.id).filter(Boolean)
+
       // Combine and deduplicate
-      const deviceKeyIds = [...new Set([...possibleDeviceKeyIds, ...messageDeviceKeyIds])]
-      
+      const deviceKeyIds = [...new Set([...possibleDeviceKeyIds, ...messageDeviceKeyIds, ...storedKeyIds])]
+
       console.log('[MessageController] Trying device key IDs:', deviceKeyIds)
+      console.log('[MessageController] All stored key IDs:', storedKeyIds)
       
       let decryptionSuccessful = false
       let decryptedMessage = null

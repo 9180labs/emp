@@ -96,9 +96,30 @@ export default class extends Controller {
     this.messageInputTarget.disabled = true
 
     try {
-      // Get user's private keys from IndexedDB using device_key_id
+      // Get user's private keys from IndexedDB - try all available keys
       console.log('Getting private keys for device key ID:', this.currentDeviceKeyIdValue)
-      const keys = await cryptoManager.getPrivateKey(this.currentDeviceKeyIdValue)
+      
+      // First try the current device key ID
+      let keys = await cryptoManager.getPrivateKey(this.currentDeviceKeyIdValue)
+      
+      // If not found, try all stored keys
+      if (!keys) {
+        console.log('Keys not found for current device key ID, trying all stored keys...')
+        const allStoredKeys = await cryptoManager.getAllStoredKeys()
+        console.log('All stored keys:', allStoredKeys.map(key => key.id))
+        
+        for (const storedKey of allStoredKeys) {
+          if (storedKey.id) {
+            console.log('Trying stored key ID:', storedKey.id)
+            keys = await cryptoManager.getPrivateKey(storedKey.id)
+            if (keys) {
+              console.log('✓ Found keys for stored key ID:', storedKey.id)
+              break
+            }
+          }
+        }
+      }
+      
       if (!keys) {
         throw new Error("Private keys not found for this device. Please sign out and sign in again.")
       }
@@ -199,8 +220,30 @@ export default class extends Controller {
     this.submitButtonTarget.disabled = true
 
     try {
-      // Get user's private keys using device_key_id
-      const keys = await cryptoManager.getPrivateKey(this.currentDeviceKeyIdValue)
+      // Get user's private keys - try all available keys
+      console.log('Getting private keys for file attachment, device key ID:', this.currentDeviceKeyIdValue)
+      
+      // First try the current device key ID
+      let keys = await cryptoManager.getPrivateKey(this.currentDeviceKeyIdValue)
+      
+      // If not found, try all stored keys
+      if (!keys) {
+        console.log('Keys not found for current device key ID, trying all stored keys...')
+        const allStoredKeys = await cryptoManager.getAllStoredKeys()
+        console.log('All stored keys:', allStoredKeys.map(key => key.id))
+        
+        for (const storedKey of allStoredKeys) {
+          if (storedKey.id) {
+            console.log('Trying stored key ID:', storedKey.id)
+            keys = await cryptoManager.getPrivateKey(storedKey.id)
+            if (keys) {
+              console.log('✓ Found keys for stored key ID:', storedKey.id)
+              break
+            }
+          }
+        }
+      }
+      
       if (!keys) {
         throw new Error("Private keys not found for this device.")
       }
