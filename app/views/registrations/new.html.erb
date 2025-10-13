@@ -1,0 +1,155 @@
+<% content_for :skip_nav, true %>
+<% content_for :skip_flash, true %>
+
+<div class="flex min-h-screen items-center justify-center bg-base-200 p-4">
+  <div class="card w-full max-w-lg bg-base-100 shadow-2xl">
+    <div class="card-body">
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold">Create Your Account</h2>
+        <p class="text-base-content/70 mt-2">Join the secure messaging platform</p>
+      </div>
+
+      <!-- Security Notice -->
+      <div class="alert alert-success mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <div class="text-sm">
+          <span class="font-semibold">End-to-End Encrypted:</span> Your encryption keys are generated locally in your browser and never sent to our servers.
+        </div>
+      </div>
+
+      <%= form_with(url: sign_up_path, id: "registration-form", data: { controller: "registration", action: "submit->registration#submit", turbo: false }, class: "space-y-4") do |form| %>
+        <!-- Error Messages -->
+        <% if @user.errors.any? %>
+          <div class="alert alert-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <h3 class="font-bold"><%= pluralize(@user.errors.count, "error") %> prevented signup:</h3>
+              <ul class="text-sm space-y-1 mt-1">
+                <% @user.errors.each do |error| %>
+                  <li>• <%= error.full_message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Username Field -->
+        <div class="form-control">
+          <%= form.label :username, class: "label" do %>
+            <span class="label-text font-semibold">Username</span>
+          <% end %>
+          <%= form.text_field :username, 
+              value: @user.username, 
+              required: true, 
+              autofocus: true, 
+              autocomplete: "username", 
+              class: "input input-bordered w-full focus:input-primary", 
+              placeholder: "Choose a unique username" %>
+          <label class="label">
+            <span class="label-text-alt">3-30 characters, lowercase letters and numbers</span>
+          </label>
+        </div>
+
+        <!-- Email Field -->
+        <div class="form-control">
+          <%= form.label :email, class: "label" do %>
+            <span class="label-text font-semibold">Email Address</span>
+          <% end %>
+          <%= form.email_field :email, 
+              value: @user.email, 
+              required: true, 
+              autocomplete: "email", 
+              class: "input input-bordered w-full focus:input-primary", 
+              placeholder: "you@example.com" %>
+        </div>
+
+        <div class="divider my-2"></div>
+
+        <!-- Password Field -->
+        <div class="form-control">
+          <%= form.label :password, class: "label" do %>
+            <span class="label-text font-semibold">Password</span>
+          <% end %>
+          <%= form.password_field :password, 
+              required: true, 
+              autocomplete: "new-password", 
+              class: "input input-bordered w-full focus:input-primary",
+              placeholder: "••••••••••••" %>
+          <label class="label">
+            <span class="label-text-alt">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Minimum 12 characters for security
+            </span>
+          </label>
+        </div>
+
+        <!-- Password Confirmation Field -->
+        <div class="form-control">
+          <%= form.label :password_confirmation, class: "label" do %>
+            <span class="label-text font-semibold">Confirm Password</span>
+          <% end %>
+          <%= form.password_field :password_confirmation, 
+              required: true, 
+              autocomplete: "new-password", 
+              class: "input input-bordered w-full focus:input-primary",
+              placeholder: "••••••••••••" %>
+        </div>
+
+        <%= form.hidden_field :public_encryption_key, data: { registration_target: "publicEncryptionKey" } %>
+        <%= form.hidden_field :public_signing_key, data: { registration_target: "publicSigningKey" } %>
+
+        <!-- Submit Button -->
+        <div class="form-control mt-8">
+          <%= form.submit "Create Account & Generate Keys", 
+              class: "btn btn-primary btn-lg w-full", 
+              data: { registration_target: "submit" } %>
+        </div>
+
+        <!-- Sign In Link -->
+        <div class="divider text-xs">OR</div>
+        <div class="text-center">
+          <span class="text-sm text-base-content/70">Already have an account?</span>
+          <%= link_to sign_in_path, class: "link link-primary text-sm font-semibold ml-1" do %>
+            Sign in instead
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Key Generation Status -->
+      <div id="key-generation-status" class="mt-6" style="display: none;">
+        <div class="alert alert-info">
+          <span class="loading loading-spinner loading-md"></span>
+          <div>
+            <h3 class="font-bold">Generating Your Encryption Keys</h3>
+            <div class="text-sm">Please wait while we create your secure key pair locally...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy Notice -->
+      <div class="mt-6 p-4 bg-base-200 rounded-lg">
+        <div class="flex gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="text-xs text-base-content/80">
+            <p class="font-semibold mb-1">Your Privacy is Protected</p>
+            <p>Your private encryption keys are stored only in your browser's secure storage. We never have access to your unencrypted messages or your private keys.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

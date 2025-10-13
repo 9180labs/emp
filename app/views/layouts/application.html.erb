@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Secure Messaging" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Secure Messaging">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <% if Current.user %>
+      <meta name="current-user-id" content="<%= Current.user.id %>">
+      <% if session[:device_key_id] %>
+        <meta name="device-key-id" content="<%= session[:device_key_id] %>">
+      <% end %>
+    <% end %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body <%= "data-controller='key-migration key-debug'" if Current.user %>>
+    <% if Current.user && !content_for?(:skip_nav) %>
+      <div class="navbar bg-base-100 shadow-lg">
+        <div class="flex-1">
+          <%= link_to conversations_path, class: "btn btn-ghost text-xl" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Secure Messaging
+          <% end %>
+        </div>
+        <div class="flex-none gap-2">
+          <div class="badge badge-success gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            E2E Encrypted
+          </div>
+          <div class="dropdown dropdown-end" data-controller="logout">
+            <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
+              <div class="bg-neutral text-neutral-content rounded-full w-10">
+                <span class="text-xl"><%= Current.user.username[0].upcase %></span>
+              </div>
+            </div>
+            <ul tabindex="0" class="mt-3 z-[1] p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52">
+              <li class="menu-title">
+                <span><%= Current.user.username %></span>
+              </li>
+              <li><%= link_to "Messages", conversations_path %></li>
+              <li><%= link_to "Find Users", users_path %></li>
+              <li><%= link_to "Sessions", sessions_path %></li>
+              <li><%= link_to "Devices", devices_path %></li>
+              <li><%= link_to "Sign out", session_path(Current.session), data: { turbo_method: :delete, action: "click->logout#clearKeys" }, id: "sign-out-link" %></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if notice.present? && !content_for?(:skip_flash) %>
+      <div class="toast toast-top toast-end">
+        <div class="alert alert-success">
+          <span><%= notice %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <% if alert.present? && !content_for?(:skip_flash) %>
+      <div class="toast toast-top toast-end">
+        <div class="alert alert-error">
+          <span><%= alert %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <%= yield %>
+  </body>
+</html>

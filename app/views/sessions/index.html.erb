@@ -1,0 +1,106 @@
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+  <div class="mb-6">
+    <%= link_to root_path, class: "btn btn-ghost btn-sm" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Back to Settings
+    <% end %>
+  </div>
+
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h1 class="card-title text-3xl mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        Devices & Sessions
+      </h1>
+      
+      <p class="text-base-content/70 mb-4">
+        Manage your active sessions and see where you're signed in.
+      </p>
+
+      <div class="divider"></div>
+
+      <div id="sessions" class="space-y-4" data-controller="logout">
+        <% @sessions.each do |session| %>
+          <div id="<%= dom_id session %>" class="card bg-base-200">
+            <div class="card-body">
+              <div class="flex justify-between items-start">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <% if session.id == Current.session.id %>
+                      <span class="badge badge-success badge-sm">Current Session</span>
+                    <% end %>
+                  </div>
+
+                  <div class="space-y-2 text-sm">
+                    <div>
+                      <span class="font-semibold text-base-content/70">Device:</span>
+                      <span class="text-base-content"><%= session.user_agent || "Unknown" %></span>
+                    </div>
+
+                    <div>
+                      <span class="font-semibold text-base-content/70">IP Address:</span>
+                      <span class="text-base-content"><%= session.ip_address || "Unknown" %></span>
+                    </div>
+
+                    <div>
+                      <span class="font-semibold text-base-content/70">Signed in:</span>
+                      <span class="text-base-content"><%= time_ago_in_words(session.created_at) %> ago</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <% if session.id == Current.session.id %>
+                    <%= button_to session, method: :delete, class: "btn btn-outline btn-error btn-sm", 
+                        data: { turbo_confirm: "Are you sure you want to sign out of this session?", action: "click->logout#clearKeys" } do %>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      Sign Out
+                    <% end %>
+                  <% else %>
+                    <%= button_to session, method: :delete, class: "btn btn-ghost btn-error btn-sm",
+                        data: { turbo_confirm: "Revoke this session?" } do %>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                      Revoke
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <% if @sessions.empty? %>
+          <div class="text-center py-8 text-base-content/60">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <p class="text-lg font-medium">No active sessions</p>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="alert alert-info">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div>
+          <h3 class="font-bold">Security Tip</h3>
+          <div class="text-xs">If you see a session you don't recognize, revoke it immediately and change your password.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,106 @@
+<% content_for :skip_nav, true %>
+
+<div class="min-h-screen bg-base-200 py-8">
+  <div class="container mx-auto px-4 max-w-4xl">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-base-content mb-2">Device Management</h1>
+      <p class="text-base-content/70">Manage your encryption keys across different devices</p>
+    </div>
+
+    <!-- Current Device Info -->
+    <div class="card bg-base-100 shadow-xl mb-6">
+      <div class="card-body">
+        <h2 class="card-title text-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Current Device
+        </h2>
+        <p class="text-sm text-base-content/70 mb-4">
+          This is the device you're currently using. You cannot remove it from here.
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="badge badge-primary badge-lg">Active</div>
+          <span class="text-sm font-medium">Device ID: <%= session[:device_key_id] %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Devices List -->
+    <div class="space-y-4">
+      <% if @devices.any? %>
+        <% @devices.each do |device| %>
+          <div class="card bg-base-100 shadow-lg">
+            <div class="card-body">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <div class="avatar placeholder">
+                    <div class="bg-neutral text-neutral-content rounded-full w-12">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 class="font-semibold text-lg">
+                      <%= device.display_name %>
+                      <% if device.id.to_s == session[:device_key_id] %>
+                        <span class="badge badge-primary badge-sm ml-2">Current</span>
+                      <% end %>
+                    </h3>
+                    <p class="text-sm text-base-content/70">
+                      Last used: <%= device.last_used_at&.strftime("%B %d, %Y at %I:%M %p") || "Never" %>
+                    </p>
+                    <p class="text-xs text-base-content/50 mt-1">
+                      Device ID: <%= device.id %>
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <%= link_to device_path(device), class: "btn btn-ghost btn-sm" do %>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    View
+                  <% end %>
+                  <% unless device.id.to_s == session[:device_key_id] %>
+                    <%= button_to device_path(device), method: :delete, 
+                        class: "btn btn-error btn-sm",
+                        data: { turbo_confirm: "Are you sure you want to remove this device? This will prevent it from receiving new messages." } do %>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      Remove
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="card bg-base-100 shadow-lg">
+          <div class="card-body text-center py-12">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-base-content/30 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <h3 class="text-lg font-semibold mb-2">No devices found</h3>
+            <p class="text-base-content/70">You haven't signed in from any other devices yet.</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Back to Conversations -->
+    <div class="mt-8 text-center">
+      <%= link_to conversations_path, class: "btn btn-primary" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Messages
+      <% end %>
+    </div>
+  </div>
+</div>

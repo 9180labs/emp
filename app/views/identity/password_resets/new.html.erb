@@ -1,0 +1,36 @@
+<% content_for :skip_nav, true %>
+<% content_for :skip_flash, true %>
+
+<div class="flex min-h-screen items-center justify-center bg-base-200">
+  <div class="card w-full max-w-md bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title text-2xl font-bold">Forgot Your Password?</h2>
+      <p class="text-sm text-base-content/70 mb-4">Enter your email address and we'll send you a password reset link.</p>
+
+      <% if alert.present? %>
+        <div class="alert alert-error mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span><%= alert %></span>
+        </div>
+      <% end %>
+
+      <%= form_with(url: identity_password_reset_path, class: "space-y-4") do |form| %>
+        <div class="form-control">
+          <%= form.label :email, class: "label" do %>
+            <span class="label-text">Email Address</span>
+          <% end %>
+          <%= form.email_field :email, required: true, autofocus: true, class: "input input-bordered", placeholder: "you@example.com" %>
+        </div>
+
+        <div class="form-control mt-6">
+          <%= form.submit "Send Reset Link", class: "btn btn-primary w-full" %>
+        </div>
+
+        <div class="text-center mt-4">
+          <span class="text-sm">Remember your password?</span>
+          <%= link_to "Sign in", sign_in_path, class: "link link-primary text-sm ml-1" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

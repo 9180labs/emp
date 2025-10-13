@@ -1,0 +1,103 @@
+<%= turbo_stream_from @conversation %>
+
+<div class="flex h-[calc(100vh-4rem)]" data-controller="conversation" data-conversation-id-value="<%= @conversation.id %>" data-conversation-current-user-id-value="<%= Current.user.id %>" data-conversation-other-user-id-value="<%= @other_user.id %>" data-conversation-current-device-key-id-value="<%= session[:device_key_id] %>" data-conversation-current-user-device-keys-value='<%= Current.user.all_public_keys.to_json %>' data-conversation-other-user-device-keys-value='<%= @other_user.all_public_keys.to_json %>'>
+  <!-- Sidebar with conversations list -->
+  <div class="w-80 border-r border-base-300 overflow-y-auto bg-base-100">
+    <div class="p-4 border-b border-base-300">
+      <h2 class="text-xl font-bold mb-4">Messages</h2>
+      <%= link_to users_path, class: "btn btn-primary btn-sm w-full" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        New Conversation
+      <% end %>
+    </div>
+
+    <div class="divide-y divide-base-300">
+      <% Current.user.conversations.recent.includes(:user1, :user2).each do |conversation| %>
+        <% other_user = conversation.other_user(Current.user) %>
+        <%= link_to conversation_path(conversation), class: "block p-4 hover:bg-base-200 transition-colors #{@conversation.id == conversation.id ? 'bg-base-200' : ''}" do %>
+          <div class="flex items-center gap-3">
+            <div class="avatar placeholder">
+              <div class="bg-neutral text-neutral-content rounded-full w-12">
+                <span class="text-xl"><%= other_user.username[0].upcase %></span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-baseline">
+                <h3 class="font-semibold truncate"><%= other_user.username %></h3>
+                <% if conversation.last_message_at %>
+                  <span class="text-xs text-base-content/60">
+                    <%= time_ago_in_words(conversation.last_message_at) %> ago
+                  </span>
+                <% end %>
+              </div>
+              <p class="text-sm text-base-content/70 truncate">
+                <% if conversation.messages.any? %>
+                  <span class="text-base-content/50">[Encrypted message]</span>
+                <% else %>
+                  No messages yet
+                <% end %>
+              </p>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Chat area -->
+  <div class="flex-1 flex flex-col bg-base-200">
+    <!-- Chat header -->
+    <div class="bg-base-100 border-b border-base-300 p-4">
+      <div class="flex items-center gap-3">
+        <div class="avatar placeholder">
+          <div class="bg-neutral text-neutral-content rounded-full w-12">
+            <span class="text-xl"><%= @other_user.username[0].upcase %></span>
+          </div>
+        </div>
+        <div class="flex-1">
+          <h2 class="font-bold text-lg"><%= @other_user.username %></h2>
+          <div class="flex items-center gap-2 text-sm text-base-content/70">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>End-to-end encrypted</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages container -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4" id="messages" data-conversation-target="messages">
+      <% @messages.each do |message| %>
+        <%= render partial: "messages/message", locals: { message: message } %>
+      <% end %>
+    </div>
+
+    <!-- Message input form -->
+    <div class="bg-base-100 border-t border-base-300 p-4">
+      <%= form_with(url: conversation_messages_path(@conversation), scope: :message, data: { conversation_target: "form", action: "submit->conversation#sendMessage" }, class: "flex gap-2") do |form| %>
+        
+        <input type="text" 
+               placeholder="Type your message..." 
+               class="input input-bordered flex-1" 
+               data-conversation-target="messageInput"
+               autocomplete="off">
+        
+        <label class="btn btn-square btn-ghost">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+          </svg>
+          <%= form.file_field :encrypted_file, class: "hidden", data: { conversation_target: "fileInput", action: "change->conversation#attachFile" } %>
+        </label>
+
+        <%= form.submit "Send", class: "btn btn-primary", data: { conversation_target: "submitButton" } %>
+      <% end %>
+
+      <div class="text-xs text-base-content/60 mt-2 text-center">
+        Messages are encrypted on your device before being sent
+      </div>
+    </div>
+  </div>
+</div>
